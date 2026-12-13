@@ -549,96 +549,95 @@ def rejected_order_report():
         print("Rejected orders file not found.")
 
 
+
+def daily_order_summary():
+    print("\n========== DAILY ORDER SUMMARY ==========")
+
+    selected_date = input(
+        "Enter date (YYYY-MM-DD), or press Enter for today: "
+    ).strip()
+
+    if selected_date == "":
+        selected_date = datetime.now().strftime("%Y-%m-%d")
+
+    try:
+        datetime.strptime(selected_date, "%Y-%m-%d")
+    except ValueError:
+        print("Invalid date format!")
+        return
+
+    total_orders = 0
+    total_revenue = 0.0
+    total_discount = 0.0
+
+    try:
+        with open(
+            "orders.csv",
+            "r",
+            newline="",
+            encoding="utf-8-sig"
+        ) as file:
+
+            reader = csv.DictReader(file)
+
+            for row in reader:
+                order_date = row.get("order_date", "")
+                status = row.get("status", "").strip().lower()
+
+                if order_date.startswith(selected_date) and status == "confirmed":
+                    total_orders += 1
+                    total_revenue += float(row["total"])
+                    total_discount += float(row["discount"])
+
+        print("\nDate:", selected_date)
+        print("Total Confirmed Orders:", total_orders)
+        print(f"Total Revenue: Rs. {total_revenue:.2f}")
+        print(f"Total Discounts: Rs. {total_discount:.2f}")
+
+    except FileNotFoundError:
+        print("Orders file not found.")
+    except (KeyError, ValueError) as error:
+        print("Error reading order records:", error)
+
+
 def main():
-    
-    
-    def daily_order_summary():
-        print("\n========== DAILY ORDER SUMMARY ==========")
 
-        selected_date = input(
-            "Enter date (YYYY-MM-DD), or press Enter for today: "
-        ).strip()
+    products = load_products()
+    coupons = load_coupons()
 
-        if selected_date == "":
-            selected_date = datetime.now().strftime("%Y-%m-%d")
+    print("\n====================================")
+    print("   E-COMMERCE ORDER PROCESSING SYSTEM")
+    print("====================================")
 
-        try:
-            datetime.strptime(selected_date, "%Y-%m-%d")
-        except ValueError:
-            print("Invalid date format!")
-            return
+    print("\nWelcome to our Online Store!")
 
-        total_orders = 0
-        total_revenue = 0.0
-        total_discount = 0.0
+    customer_name, customer_email = get_customer_details()
 
-        try:
-            with open(
-                "orders.csv",
-                "r",
-                newline="",
-                encoding="utf-8-sig"
-            ) as file:
+    cart = []
 
-                reader = csv.DictReader(file)
+    display_products(products)
+    add_to_cart(products, cart)
+    display_cart(cart)
 
-                for row in reader:
-                    order_date = row.get("order_date", "")
-                    status = row.get("status", "").strip().lower()
+    if len(cart) > 0:
+        bill = calculate_bill(cart, coupons)
 
-                    if order_date.startswith(selected_date) and status == "confirmed":
-                        total_orders += 1
-                        total_revenue += float(row["total"])
-                        total_discount += float(row["discount"])
+        process_order(
+            products,
+            cart,
+            customer_name,
+            customer_email,
+            bill
+        )
+    else:
+        print("\nNo order placed because your cart is empty.")
 
-            print("\nDate:", selected_date)
-            print("Total Confirmed Orders:", total_orders)
-            print(f"Total Revenue: Rs. {total_revenue:.2f}")
-            print(f"Total Discounts: Rs. {total_discount:.2f}")
-
-        except FileNotFoundError:
-            print("Orders file not found.")
-        except (KeyError, ValueError) as error:
-            print("Error reading order records:", error)
-
-        products = load_products()
-        coupons = load_coupons()
-
-        print("\n====================================")
-        print("   E-COMMERCE ORDER PROCESSING SYSTEM")
-        print("====================================")
-
-        print("\nWelcome to our Online Store!")
-
-        customer_name, customer_email = get_customer_details()
-
-        cart = []
-
-        display_products(products)
-        add_to_cart(products, cart)
-        display_cart(cart)
-
-        if len(cart) > 0:
-            bill = calculate_bill(cart, coupons)
-
-            process_order(
-                products,
-                cart,
-                customer_name,
-                customer_email,
-                bill
-            )
-        else:
-            print("\nNo order placed because your cart is empty.")
-
-
+    while True:
         print("\n========== REPORTING MENU ==========")
         print("1. Daily Order Summary")
         print("2. Rejected Order Report")
         print("3. Exit")
 
-        
-    while True:
         choice = input("\nEnter your choice: ").strip()
 
         if choice == "1":
@@ -653,7 +652,6 @@ def main():
 
         else:
             print("Invalid choice! Please select 1, 2, or 3.")
-
 
 if __name__ == "__main__":
     main()
