@@ -1,0 +1,4 @@
+coupon_code,discount_type,discount_value,minimum_order,active,expiry_date
+SAVE10,percentage,10,1000,True
+FLAT200,fixed,200,3000,True
+WELCOME5,percentage,5,500,True

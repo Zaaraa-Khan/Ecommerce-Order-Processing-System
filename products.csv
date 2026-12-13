@@ -1,0 +1,11 @@
+product_id,product_name,unit_price,stock_quantity
+P101,Laptop,55000.0,10
+P102,Wireless Mouse,799.0,18
+P103,Mechanical Keyboard,2499.0,11
+P104,Headphones,1999.0,15
+P105,Monitor,12500.0,8
+P106,USB Cable,299.0,50
+P107,Smartphone,25000.0,12
+P108,Laptop Stand,899.0,18
+P109,Webcam,1499.0,14
+P110,Power Bank,1299.0,30
